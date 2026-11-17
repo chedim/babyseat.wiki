@@ -1,35 +1,23 @@
 # Use cases
 
-## A coding assistant that remembers the project
+## A chat that keeps its thread
 
-Run your coding agent (opencode, Claude Code over MCP, or any OpenAI-compatible client) through babyseat. It learns your files, symbols, commands and past decisions as you work, and recalls them in later sessions. The repo itself was built this way: its own field holds about 14,000 entities.
+You talk to one chat; the model keeps what matters in its banner and in the field. Pick it up after a break, or from another session, without pasting history back. The model can look up what it stored by meaning.
 
-**Good for:** long-running projects, picking up after a break, onboarding a new session.
+## A model that works on your files and machine
 
-## Lower token bills
-
-Instead of replaying a long transcript, each turn carries a small recall block. This helps most on paid cloud models and long sessions. See the measured numbers in the [README](https://github.com/chedim/babyseat#measured-not-promised).
+Files, commands, HTTP, SQL are entities the model writes to; the answer comes back as a receipt it reads. Everything it ran is shown folded under its answer, so you see what it did. Start with read-only tasks and add actions as you gain trust: it acts through a model, and models make mistakes.
 
 ## In the house
 
-With the Home Assistant integration, the seat becomes an Assist conversation agent and can read states and call services through a limited local user. It acts on what people ask. It cannot change Home Assistant's configuration or users, and you can switch the house access off in the integration's options.
+With the Home Assistant integration the seat is an Assist conversation agent. It runs every call as a hidden Home Assistant user, *Membrane*, so Home Assistant's own permissions decide what the model may touch. Details: [docs/home-assistant.md](https://github.com/chedim/babyseat/blob/main/docs/home-assistant.md).
 
-**Good for:** a household assistant that remembers routines and preferences.
+## Seats that share parts of their graphs
 
-## A team's shared memory
-
-Each seat keeps its own field on its own disk and publishes only what it chooses. Teams can opt into one merged field. When seats disagree, the disagreement is shown, not overwritten.
-
-**Good for:** a small team that wants shared project knowledge without a central database. See the [team workflow](https://github.com/chedim/babyseat/blob/main/docs/shared-field-workflow.md).
-
-## A background helper
-
-While you are away, a thinker digests what happened, a dreamer consolidates at night, and watchers react to file changes. You set the goals, and the seat works on them with tools you can inspect.
-
-**Be realistic:** it acts through a model, and models make mistakes. Start with read-only tasks and add actions as you gain trust.
+From 0.7.63 a seat can read another seat's nodes (and a remote may write its own, where a rule allows it), over shared memory on one machine or a bridge over TCP with tokens and TLS: one chat reaching every machine that runs a bare `cliffvm`. See [Connecting seats](Connecting-seats).
 
 ## Not a fit
 
 - Filtering or blocking web traffic.
 - Anything that must work with no embedding model.
-- Situations where you cannot keep a local memory store.
+- Windows (there is no build).

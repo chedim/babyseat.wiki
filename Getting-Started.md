@@ -2,60 +2,48 @@
 
 ## You need
 
-- An [Ollama](https://ollama.com) server with one chat model and one embedding model:
-  ```bash
-  ollama pull qwen3:8b
-  ollama pull mxbai-embed-large
-  ```
-  Any cloud model Ollama serves also works for chat. Embeddings always come from Ollama.
-- 1 to 3 GB of free RAM for the seat.
-
-## Option 1: standalone (easiest)
+A model for the chat: a local [Ollama](https://ollama.com) with a chat model pulled, or any OpenAI-compatible endpoint (see [Models and clients](Models-and-Clients)). The memory's vectors come from an embedding model:
 
 ```bash
-pip install babyseat          # or: uv tool install babyseat
-mkdir ~/bob && cd ~/bob
-babyseat                      # opens http://localhost:4096/
+ollama pull <a chat model>
+ollama pull mxbai-embed-large
 ```
 
-You get the chat, a 3D view of the memory, and voice ("Hey Bob"). A new seat is called Bob until you agree on a name together.
+macOS or Linux, x86_64 or arm64.
 
-Other devices on your network can open `http://<your machine>:4096/`. They can read freely and are asked once for the seat token before writing. `membrane token seat` prints it.
+## Install
 
-## Option 2: Docker
+| How | Command |
+|---|---|
+| pip | `pip install babyseat`, then `babyseat` (`--port N`, `--data-dir <dir>`) |
+| installer | `curl -fsSL https://raw.githubusercontent.com/chedim/membrane/main/install.sh \| sh` (installs under `~/.local/share/membrane-app/<version>` and a `~/.local/bin/babyseat` link) |
+| Docker | `docker run -p 127.0.0.1:4096:4096 -v babyseat-data:/data chedim/babyseat --fact seat_backend=http://host.docker.internal:11434` (Ollama runs on the host; the admin token: `docker exec <container> cat /data/admin.token`) |
+| binary | the GitHub release's `babyseat-<version>-<target>.tar.gz` and its `.sha256`: check it, unpack, run `bin/cliffvm serve` |
+| Home Assistant | HACS, custom repository `https://github.com/chedim/membrane`, category *Integration*, install **babyseat (membrane)** |
+| from source | `git clone https://github.com/chedim/membrane`, then `scripts/dist/build.sh --out ./dist/<version>` and `./dist/<version>/bin/cliffvm serve` |
 
-```bash
-docker run -d --name membrane \
-  -p 4096:4096 -p 11500:11500 \
-  -v membrane-data:/data \
-  -e MEMBRANE_BACKEND=http://host.docker.internal:11434 \
-  -e MEMBRANE_EMBED_MODEL=mxbai-embed-large \
-  --stop-timeout 60 \
-  chedim/babyseat:latest
-```
+`babyseat` and `membrane` are one command; it starts `cliffvm serve`. The macOS binaries are unsigned: `pip` and the installer are not affected by Gatekeeper; a tarball downloaded in a browser needs right-click Open once, or `xattr -dr com.apple.quarantine <folder>`.
 
-On Linux add `--add-host=host.docker.internal:host-gateway`. Publish the ports only on a network you trust.
+## First run
 
-## Option 3: Home Assistant
+`cliffvm serve` prints the address (`http://127.0.0.1:4096/` by default; `--port <n>` changes it) and where it keeps its data. Open the address: the page loads and you are in the chat. **You pick the model in the page:** until a model and a name are chosen, a window shows a dropdown of the chat models Ollama lists. A message sent before that starts nothing and says so.
 
-1. HACS, then Custom repositories, add `https://github.com/chedim/membrane` as an *Integration*.
-2. Install **Membrane** and restart Home Assistant.
-3. Settings, Devices & services, Add integration, **Membrane**, *Inside Home Assistant*.
-
-See [Use cases](Use-Cases#in-the-house) for what it can do there.
+The data folder (`--data-dir <dir>` changes it) is `membrane` under `$XDG_DATA_HOME`, else `~/Library/Application Support` (macOS) or `~/.local/share`. It holds `seat.sqlite` (the whole memory), `door.secret` (made at the first start) and `admin.token` (new at every start, mode 600). Stop the seat with ctrl+c; start it again and the chat is as you left it.
 
 ## Check that it works
 
-1. Open the web UI and tell it a fact, for example "my project is called Orca".
+1. Tell it a fact, for example "my project is called Orca".
 2. Start a new chat and ask what your project is called.
 3. If it answers, the memory is working.
 
-## Use it from your own tools
+## Home Assistant
 
-Point any OpenAI-compatible client at `http://127.0.0.1:11500/v1`. More in [Models and clients](Models-and-Clients).
+*Settings, Devices & services, Add integration, babyseat (membrane)*, then either **Run a seat inside Home Assistant** (the default) or **Connect to a seat I run** (its address and the token in `<data>/admin.token`). Then *Settings, Voice assistants*: pick the **Membrane seat** conversation agent. Details: [docs/home-assistant.md](https://github.com/chedim/babyseat/blob/main/docs/home-assistant.md).
+
+## Coming from the Python seat
+
+Start the new seat once: it finds the old store (`field.sqlite3`) and imports the chat history in the background, newest first, read-only. Nothing else is converted. To stay on the Python line: `pip install babyseat==0.7.53`.
 
 ## Where to go next
 
-- [Use cases](Use-Cases)
-- [How it works](How-it-works)
-- Full details live in the repo's [docs folder](https://github.com/chedim/babyseat/tree/main/docs).
+[Models and clients](Models-and-Clients) · [How it works](How-it-works) · the [README](https://github.com/chedim/babyseat#readme).

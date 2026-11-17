@@ -1,31 +1,31 @@
 # How it works
 
-A short tour. The full version is in the [docs folder](https://github.com/chedim/babyseat/tree/main/docs), starting with `entity-field.md`.
+A short tour. The reference is the repository's [docs folder](https://github.com/chedim/babyseat/tree/main/docs), starting with [cliffvm.md](https://github.com/chedim/babyseat/blob/main/docs/cliffvm.md).
 
 ## The field
 
-Memory is not a pile of text chunks. It is a **field of entities** with positions, mass, relations and life stages (nursery, live, dormant). Run `membrane state` to see the shape of a running field.
+Memory is a **field of entities**: named things with properties, kept in one SQLite file. The model reads and writes it with four tools, and an entity can carry a **getter** (a computed value that keeps itself up to date) or a **setter** (a write that does something). A turn of the chat is itself entities in the field.
 
-## Surprise does the learning
+## c1f: the field's own language
 
-Each new message is split into what the field already knows plus the news. The news is the **surprise**, measured as a number. That difference adjusts memory and the next prediction. There is no central program deciding what to keep, and no model call is needed to summarize or tag.
+The seat's packs, its web page and its door are files in **c1f**, a small language over entities (Cliffhanger syntax). The model can read them, load its own packs, replace its own banner, and replay what happened. Behaviour lives in c1f; Rust is only the host.
 
-## What the model sees each turn
+## cliffvm: one program
 
-A small conversation block built from records, with no model call: what you are working on, what the chat is about, what was decided, what is still open. On later turns it sees only what changed since your last message.
+`cliffvm` (Rust) is the whole seat: the VM, the SQLite store, the HTTP door, the drivers for files, commands, HTTP, SQL and Home Assistant. There is no Python and no database server. A browser build of the same VM runs the page's views.
 
-## The background mind
+## The banner
 
-A thinker digests, a dreamer consolidates at night, and watchers react to files and events. It runs on a cheaper local model by default.
+The model keeps a **banner** in its own words: what you are working on, what was decided, what is open. It travels from one turn to the next, so the chat keeps its thread without replaying the history.
 
-## Checks on every write
+## Recall
 
-Dedup, variety, length and junk guards apply to anything saved. Every write records where it came from.
+Anything the model needs is found by meaning: entities carry vectors (made with the embedding model), and a query returns the nearest ones. The embedding model is the one you pulled in [Getting started](Getting-Started).
 
-## Cliffhanger
+## Seats talk to each other
 
-Commands are written in Cliffhanger, membrane's own small language. Code a model runs becomes a tree of entities in the field. What it will do again, it defines once as a method and then calls. Spec: [chedim/cliffhanger](https://github.com/chedim/cliffhanger).
+Seats and programs can share parts of their graphs over **GraphLink**: each node has one owner, others hold demand-driven replicas. See [Connecting seats](Connecting-seats).
 
 ## Further reading
 
-[Entity field](https://github.com/chedim/babyseat/blob/main/docs/entity-field.md) · [Background mind](https://github.com/chedim/babyseat/blob/main/docs/background-mind.md) · [Math findings](https://github.com/chedim/babyseat/blob/main/docs/math-findings.md) · [Token economics](https://github.com/chedim/babyseat/blob/main/docs/token-economics.md)
+[cliffvm reference](https://github.com/chedim/babyseat/blob/main/docs/cliffvm.md) · [c1f standard library](https://github.com/chedim/babyseat/blob/main/docs/c1f-stdlib.md) · [Auth](https://github.com/chedim/babyseat/blob/main/docs/auth.md) · [GraphLink](https://github.com/chedim/babyseat/blob/main/docs/graph-link.md) · [Cliffhanger spec](https://github.com/chedim/cliffhanger)

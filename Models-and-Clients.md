@@ -1,24 +1,24 @@
 # Models and clients
 
-## Models babyseat can run on
+## Which model answers
 
 | Model source | How |
 |---|---|
-| **Ollama** (local or cloud models) | Default. Embeddings always come from Ollama. |
-| **OpenAI-compatible cloud APIs** | `membrane auth <provider>` stores a key. Providers: anthropic, openrouter, gemini, groq, github, mistral, zen. |
-| **Claude via the Claude Code engine** | `membrane auth claude-agent` adds `claude-agent:sonnet`, `:opus`, `:haiku`. Uses your Anthropic API key. |
+| **Ollama** (default) | `seat_backend` is `http://127.0.0.1:11434`. No model is chosen at the start: pick one in the page (the first-run window, then the *Model* row of Settings). |
+| **Any OpenAI-compatible endpoint** | the boot fact `cloud_models`, for example `--fact 'cloud_models=[{"name":"<model>","backend":"openai","base_url":"<root URL>","api_key_env":"OPENAI_API_KEY"}]'`; the key is read from the seat's environment and never stored |
+| **Anthropic's API** | the same way through its OpenAI-compatible endpoint (`"backend":"anthropic"`, `"api_key_env":"ANTHROPIC_API_KEY"`) |
+| **The `claude` CLI** (developer mode) | `--fact seat_default=claude`; it answers with the API key in the seat's environment, or `--fact chat_auth=login` for the CLI's own login |
 
-## Clients that can talk to it
+## Reaching the seat
 
-| Client | Address / command |
-|---|---|
-| OpenAI-compatible apps | `http://127.0.0.1:11500/v1` |
-| Ollama clients (Open WebUI, ollama-python) | `http://127.0.0.1:11500` |
-| MCP clients, Claude Code included | `claude mcp add membrane -- python -m membrane.mcp_server --port 11500` |
-| opencode | `membrane opencode` |
+The door listens on `127.0.0.1` only. Every route needs a signed token: the page gets one from your machine; a local tool sends the admin token:
 
-With Claude Code over MCP, Claude keeps its own model and membrane becomes its memory.
+```bash
+curl -H "Authorization: Bearer $(cat <data folder>/admin.token)" http://127.0.0.1:4096/global/health
+```
 
-## Tools the model gets
+`cliffvm token mint --sub <id> --ttl <30d|12h|...> --secret-file <data>/door.secret` makes another token (the life is required). `--bind 0.0.0.0` opens the door to the network (every route still needs a token); `--fact host_names=<name>` lets the page hand out its cookie for a name you reach it by. How tokens work: [docs/auth.md](https://github.com/chedim/babyseat/blob/main/docs/auth.md).
 
-Recall and read: `query`, `state`. Write: `learn`, `forget`, and the entity tools. Run: `code_run` and the method tools. Every write is guarded and audited.
+## Tools
+
+The model reaches the field through `POST /mcp` (MCP over plain HTTP, JSON-RPC) with four tools: `entity_query`, `entity_read`, `entity_write` and `run_cliff`. Other programs can use the same door with a token. The seat can also share its graph with other seats and programs: [Connecting seats](Connecting-seats).
