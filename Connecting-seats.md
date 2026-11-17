@@ -1,6 +1,6 @@
 # Connecting seats (GraphLink)
 
-**GraphLink** is how programs share a graph: two seats, a seat and a device, a seat and a program of your own. The protocol and its crates live in [chedim/graphlink](https://github.com/chedim/graphlink) (on crates.io: `graphlink-core`, `-auth`, `-net`, `-shm`, `-bridge`, `-cli`). This page is about using it from a seat. **Everything below is from 0.7.63**; the design is in [docs/graph-link.md](https://github.com/chedim/babyseat/blob/main/docs/graph-link.md), section 18.
+**GraphLink** is how programs share a graph: two seats, a seat and a device, a seat and a program of your own. The protocol and its crates live in [chedim/graphlink](https://github.com/chedim/graphlink) (on crates.io: `graphlink-core`, `-auth`, `-net`, `-shm`, `-bridge`, `-cli`). This page is about using it from a seat. **Everything below is in 0.7.63 and later**; the design is in [docs/graph-link.md](https://github.com/chedim/babyseat/blob/main/docs/graph-link.md), section 18.
 
 ## The idea
 

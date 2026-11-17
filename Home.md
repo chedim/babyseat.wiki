@@ -26,4 +26,4 @@ The seat is one small native program, `cliffvm` (Rust, one SQLite file, no Pytho
 
 ## Status
 
-A working lab, used daily to build itself. Current release 0.7.62 (0.7.63 is being released: see [Connecting seats](Connecting-seats)); MIT licensed; interfaces may still change. The 0.7 Python seat is retired: this wiki describes the Rust seat. Bugs and ideas: [issues](https://github.com/chedim/babyseat/issues). The repository's [README](https://github.com/chedim/babyseat#readme) and [docs folder](https://github.com/chedim/babyseat/tree/main/docs) are the reference.
+A working lab, used daily to build itself. Current release 0.7.63 (the seat's local peers and the bridge to other machines: see [Connecting seats](Connecting-seats)); MIT licensed; interfaces may still change. The 0.7 Python seat is retired: this wiki describes the Rust seat. Bugs and ideas: [issues](https://github.com/chedim/babyseat/issues). The repository's [README](https://github.com/chedim/babyseat#readme) and [docs folder](https://github.com/chedim/babyseat/tree/main/docs) are the reference.
